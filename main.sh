@@ -175,6 +175,16 @@ function y() {
 }
 EOF
 fi
+# fzf keybindings (Ctrl-R, Ctrl-T, Alt-C) and zoxide (z, zi)
+if ! grep -q 'fzf --bash' "$HOME/.bashrc"; then
+cat >> "$HOME/.bashrc" <<'EOF'
+
+# fzf keybindings (Ctrl-R, Ctrl-T, Alt-C) and zoxide (z, zi)
+export EDITOR=vim
+eval "$(fzf --bash)"
+eval "$(zoxide init bash)"
+EOF
+fi
 echo ""
 
 # if I wanted to create a folder, add a file, write to it, I would for example:
