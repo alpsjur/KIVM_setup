@@ -158,9 +158,9 @@ fi
 echo ""
 
 echo "install yazi (terminal file manager) and the helpers it calls (fzf, fd, rg, zoxide)"
-"${HOME}/conda/bin/mamba" install -y -c conda-forge yazi fzf fd-find ripgrep zoxide jq
+"${HOME}/conda/bin/mamba" install -y -c conda-forge yazi fzf fd-find ripgrep zoxide jq bat
 ln -sf "$HOME/conda/bin/yazi" "$HOME/conda/bin/ya" "$HOME/.local/bin/"
-ln -sf "$HOME/conda/bin/fzf" "$HOME/conda/bin/fd" "$HOME/conda/bin/rg" "$HOME/conda/bin/zoxide" "$HOME/.local/bin/"
+ln -sf "$HOME/conda/bin/fzf" "$HOME/conda/bin/fd" "$HOME/conda/bin/rg" "$HOME/conda/bin/zoxide" "$HOME/conda/bin/bat" "$HOME/.local/bin/"
 # y: start yazi and cd the shell into the last directory when quitting with q (Q quits without cd)
 if ! grep -q 'function y()' "$HOME/.bashrc"; then
 cat >> "$HOME/.bashrc" <<'EOF'
