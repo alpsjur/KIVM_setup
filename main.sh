@@ -78,8 +78,12 @@ ln -sf "$HOME/.local/kitty.app/bin/kitty" "$HOME/.local/kitty.app/bin/kitten" "$
 cat > "$HOME/.local/bin/icat-compat" <<'PYEOF'
 #!/usr/bin/env python3
 import base64
+import fcntl
+import math
+import struct
 import subprocess
 import sys
+import termios
 
 CHUNK_SIZE = 4096
 START = b"\x1b_G"
@@ -101,6 +105,27 @@ def png_bytes(path):
     raise SystemExit(f"icat-compat: cannot decode {path!r} as PNG")
 
 
+def fit_params(data):
+    # Scale down (keeping aspect ratio) when the image is larger than the terminal.
+    try:
+        rows, cols, xpx, ypx = struct.unpack(
+            "HHHH", fcntl.ioctl(sys.stdout.fileno(), termios.TIOCGWINSZ, b"\0" * 8)
+        )
+    except OSError:
+        return []
+    if not rows or not cols:
+        return []
+    width, height = struct.unpack(">II", data[16:24])
+    cell_w = xpx / cols if xpx else 10
+    cell_h = ypx / rows if ypx else 20
+    img_cols = math.ceil(width / cell_w)
+    img_rows = math.ceil(height / cell_h)
+    scale = min(1, cols / img_cols, max(rows - 1, 1) / img_rows)
+    if scale >= 1:
+        return []
+    return [f"c={max(1, int(img_cols * scale))}", f"r={max(1, int(img_rows * scale))}"]
+
+
 def display(data):
     payload = base64.standard_b64encode(data)
     out = sys.stdout.buffer
@@ -109,7 +134,7 @@ def display(data):
         last = offset + CHUNK_SIZE >= len(payload)
         params = []
         if offset == 0:
-            params.extend(["a=T", "f=100", "q=2"])
+            params.extend(["a=T", "f=100", "q=2"] + fit_params(data))
         params.append("m=0" if last else "m=1")
         out.write(START + ",".join(params).encode("ascii") + b";" + chunk + END)
     out.write(b"\n")
